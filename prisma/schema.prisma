@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeCode String   @unique
+  email        String   @unique
+  name         String
+  passwordHash String
+  position     String   // e.g. "ADMIN", "HR", "MANAGER", "EMPLOYEE"
+  department   String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model OtpToken {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String
+  position  String
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([email, position])
+}
+
+model LeaveRequest {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeEmail String
+  employeeName  String
+  leaveType     String   // "CASUAL", "SICK", "EARNED", "COMP_OFF", "WFH"
+  startDate     String
+  endDate       String
+  reason        String
+  status        String   @default("PENDING") // "PENDING", "APPROVED", "REJECTED"
+  createdAt     DateTime @default(now())
+}
+
+model AttendanceLog {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeEmail String
+  employeeName  String
+  action        String   // "IN", "OUT"
+  location      String
+  note          String?
+  createdAt     DateTime @default(now())
+}
+
+model ExpenseClaim {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeEmail String
+  employeeName  String
+  category      String
+  amount        Float
+  description   String
+  status        String   @default("SUBMITTED")
+  createdAt     DateTime @default(now())
+}
+
+model HelpdeskTicket {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeEmail String
+  employeeName  String
+  department    String   // "HR", "IT", "FINANCE"
+  subject       String
+  description   String
+  status        String   @default("OPEN")
+  createdAt     DateTime @default(now())
+}
+
+model ModuleActivity {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeEmail String
+  employeeCode  String
+  moduleSlug    String
+  moduleName    String
+  feature       String
+  details       String
+  status        String   @default("RECORDED")
+  createdAt     DateTime @default(now())
+}
