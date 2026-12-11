@@ -309,12 +309,30 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="password"
-                    className="block text-sm font-medium text-slate-700 mb-1"
-                  >
-                    Password
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label
+                      htmlFor="password"
+                      className="block text-sm font-medium text-slate-700"
+                    >
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError("");
+                        setStatusMsg(
+                          "Forgot your email or password? Sign in using your Work Email with a 6-digit OTP below, or contact HR with your Employee Code."
+                        );
+                        if (identifier.includes("@")) {
+                          setOtpEmail(identifier);
+                        }
+                        setAuthMode("otp");
+                      }}
+                      className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                    >
+                      Forgot Email / Password?
+                    </button>
+                  </div>
                   <input
                     id="password"
                     type="password"
