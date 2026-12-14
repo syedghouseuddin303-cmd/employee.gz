@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getModuleBySlug } from "@/lib/modules";
 import { getPositionConfig } from "@/lib/positions";
-import { getSessionUser } from "@/lib/jwt";
+import { getActiveSessionUser } from "@/lib/jwt";
 import LogoutButton from "@/components/LogoutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import ModuleWorkspace from "@/components/ModuleWorkspace";
@@ -15,7 +15,7 @@ export default async function ModulePage({
 }: {
   params: Promise<{ module: string }>;
 }) {
-  const user = await getSessionUser();
+  const user = await getActiveSessionUser();
   if (!user) {
     redirect("/login");
   }

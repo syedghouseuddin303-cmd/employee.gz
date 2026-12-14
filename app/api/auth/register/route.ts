@@ -1,23 +1,12 @@
 import { NextResponse } from "next/server";
 import { POSITIONS, PositionCode } from "@/lib/positions";
-import { signSessionJwt } from "@/lib/jwt";
+import {
+  ACCOUNT_STATUSES,
+  recordStatusHistory,
+  registeredUsersStore,
+} from "@/lib/account-status";
 
-// In-memory registered users fallback when MongoDB is not connected
-const g = globalThis as unknown as {
-  registeredUsers?: Map<
-    string,
-    {
-      id: string;
-      name: string;
-      email: string;
-      employeeCode: string;
-      passwordHash: string;
-      position: PositionCode;
-    }
-  >;
-};
-export const registeredUsersStore =
-  g.registeredUsers ?? (g.registeredUsers = new Map());
+export { registeredUsersStore };
 
 export async function POST(request: Request) {
   try {
@@ -44,6 +33,7 @@ export async function POST(request: Request) {
     }
 
     const employeeCode = `${posConfig.code.slice(0, 3)}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const initialStatus = "PENDING_EMAIL_VERIFICATION" as const;
 
     let userPayload = {
       id: `usr-${Date.now()}`,
@@ -51,6 +41,7 @@ export async function POST(request: Request) {
       email,
       employeeCode,
       position: posConfig.code,
+      accountStatus: initialStatus,
     };
 
     try {
@@ -71,7 +62,8 @@ export async function POST(request: Request) {
           passwordHash: password,
           position: posConfig.code,
           department,
-          isActive: true,
+          isActive: false,
+          accountStatus: initialStatus,
         },
       });
       userPayload.id = created.id;
@@ -84,25 +76,34 @@ export async function POST(request: Request) {
       }
       registeredUsersStore.set(email, {
         ...userPayload,
+        department,
         passwordHash: password,
+        isActive: false,
+        accountStatus: initialStatus,
+        createdAt: new Date().toISOString(),
       });
     }
 
-    const token = await signSessionJwt(userPayload);
-    const response = NextResponse.json({
+    await recordStatusHistory({
+      employeeId: userPayload.id,
+      employeeEmail: email,
+      employeeCode,
+      previousStatus: null,
+      newStatus: initialStatus,
+      changedBy: email,
+      changedByRole: posConfig.code,
+      reason: "User self-registration submitted.",
+    });
+
+    return NextResponse.json({
       success: true,
+      requiresEmailVerification: true,
+      accountStatus: initialStatus,
+      statusLabel: ACCOUNT_STATUSES[initialStatus].label,
+      message:
+        "Registration successful. Your account status is Pending Email Verification. Please verify your email via OTP.",
       user: userPayload,
-      redirectTo: "/dashboard",
     });
-
-    response.cookies.set("hrms_session", token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 8,
-    });
-
-    return response;
   } catch {
     return NextResponse.json(
       { error: "Unable to register user." },

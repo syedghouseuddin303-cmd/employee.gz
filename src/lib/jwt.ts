@@ -45,3 +45,42 @@ export async function getSessionUser(): Promise<SessionPayload | null> {
   if (!token) return null;
   return verifySessionJwt(token);
 }
+
+/**
+ * Verifies the session JWT AND confirms the underlying employee account is ACTIVE
+ * (demo-* and otp-* fallback sessions without a DB/memory record remain active).
+ */
+export async function getActiveSessionUser(): Promise<SessionPayload | null> {
+  const session = await getSessionUser();
+  if (!session) return null;
+
+  if (session.id.startsWith("demo-")) {
+    return session;
+  }
+
+  try {
+    const { prisma } = await import("@/lib/prisma");
+    const employee = await prisma.employee.findUnique({
+      where: { email: session.email.toLowerCase() },
+      select: { isActive: true, accountStatus: true },
+    });
+
+    if (employee) {
+      const status = employee.accountStatus || (employee.isActive ? "ACTIVE" : "DEACTIVATED");
+      if (status !== "ACTIVE" || !employee.isActive) {
+        return null;
+      }
+      return session;
+    }
+  } catch {
+    // Fallback to in-memory store
+  }
+
+  const { registeredUsersStore } = await import("@/lib/account-status");
+  const mem = registeredUsersStore.get(session.email.toLowerCase());
+  if (mem && (mem.accountStatus !== "ACTIVE" || !mem.isActive)) {
+    return null;
+  }
+
+  return session;
+}

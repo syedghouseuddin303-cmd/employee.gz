@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { memoryStore } from "@/lib/portal-store";
-import { getSessionUser } from "@/lib/jwt";
+import { getActiveSessionUser } from "@/lib/jwt";
 
 function getProfileKey(email: string, position: string) {
   return `${email.toLowerCase()}::${position}`;
@@ -53,7 +53,7 @@ function validateProfile(body: Record<string, unknown>) {
 }
 
 export async function GET() {
-  const user = await getSessionUser();
+  const user = await getActiveSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const key = getProfileKey(user.email, user.position);
@@ -77,7 +77,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const user = await getSessionUser();
+  const user = await getActiveSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await request.json();

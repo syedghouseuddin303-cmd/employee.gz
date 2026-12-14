@@ -2,14 +2,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPositionConfig } from "@/lib/positions";
 import { HRMS_MODULES } from "@/lib/modules";
-import { getSessionUser } from "@/lib/jwt";
+import { getActiveSessionUser } from "@/lib/jwt";
 import LogoutButton from "@/components/LogoutButton";
 import ThemeToggle from "@/components/ThemeToggle";
+import AccountActivationManager from "@/components/AccountActivationManager";
+import { isAdminReviewer } from "@/lib/account-status";
 
 export const instant = false;
 
 export default async function DashboardPage() {
-  const user = await getSessionUser();
+  const user = await getActiveSessionUser();
   if (!user) {
     redirect("/login");
   }
@@ -172,6 +174,8 @@ export default async function DashboardPage() {
             ))}
           </div>
         </div>
+
+        {isAdminReviewer(user.position) && <AccountActivationManager />}
       </main>
     </div>
   );

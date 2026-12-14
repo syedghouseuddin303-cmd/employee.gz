@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { POSITIONS, PositionCode } from "@/lib/positions";
 import { signSessionJwt } from "@/lib/jwt";
-import { registeredUsersStore } from "../register/route";
+import {
+  AccountStatus,
+  getAccountStatusMeta,
+  registeredUsersStore,
+} from "@/lib/account-status";
 
 export async function POST(request: Request) {
   try {
@@ -39,6 +43,11 @@ export async function POST(request: Request) {
       position: PositionCode;
     } | null = null;
 
+    let blockedStatus: {
+      accountStatus: AccountStatus;
+      statusReason?: string | null;
+    } | null = null;
+
     if (isDemoMatch) {
       userPayload = {
         id: `demo-${posConfig.code.toLowerCase()}`,
@@ -51,41 +60,70 @@ export async function POST(request: Request) {
       // 2. Check in-memory registered users
       const regUser = registeredUsersStore.get(identifier);
       if (regUser && regUser.position === posConfig.code && regUser.passwordHash === password) {
-        userPayload = {
-          id: regUser.id,
-          name: regUser.name,
-          email: regUser.email,
-          employeeCode: regUser.employeeCode,
-          position: regUser.position,
-        };
-      } else {
-        // 3. Fallback to MongoDB via Prisma if configured
-      try {
-        const { prisma } = await import("@/lib/prisma");
-        const employee = await prisma.employee.findFirst({
-          where: {
-            OR: [
-              { email: identifier },
-              { employeeCode: identifier.toUpperCase() },
-            ],
-            position: posConfig.code,
-            isActive: true,
-          },
-        });
-
-        if (employee && employee.passwordHash === password) {
+        if (regUser.accountStatus !== "ACTIVE" || !regUser.isActive) {
+          blockedStatus = {
+            accountStatus: regUser.accountStatus,
+            statusReason: regUser.statusReason,
+          };
+        } else {
           userPayload = {
-            id: employee.id,
-            name: employee.name,
-            email: employee.email,
-            employeeCode: employee.employeeCode,
-            position: employee.position as PositionCode,
+            id: regUser.id,
+            name: regUser.name,
+            email: regUser.email,
+            employeeCode: regUser.employeeCode,
+            position: regUser.position as PositionCode,
           };
         }
-      } catch {
-        // MongoDB not connected yet; demo accounts still work
+      } else {
+        // 3. Fallback to MongoDB via Prisma if configured
+        try {
+          const { prisma } = await import("@/lib/prisma");
+          const employee = await prisma.employee.findFirst({
+            where: {
+              OR: [
+                { email: identifier },
+                { employeeCode: identifier.toUpperCase() },
+              ],
+              position: posConfig.code,
+            },
+          });
+
+          if (employee && employee.passwordHash === password) {
+            const status = (employee.accountStatus ||
+              (employee.isActive ? "ACTIVE" : "DEACTIVATED")) as AccountStatus;
+
+            if (status !== "ACTIVE" || !employee.isActive) {
+              blockedStatus = {
+                accountStatus: status,
+                statusReason: employee.statusReason,
+              };
+            } else {
+              userPayload = {
+                id: employee.id,
+                name: employee.name,
+                email: employee.email,
+                employeeCode: employee.employeeCode,
+                position: employee.position as PositionCode,
+              };
+            }
+          }
+        } catch {
+          // MongoDB not connected yet; demo accounts still work
+        }
       }
-      }
+    }
+
+    if (blockedStatus) {
+      const meta = getAccountStatusMeta(blockedStatus.accountStatus);
+      return NextResponse.json(
+        {
+          error: `Account is ${meta.label}. ${meta.description}`,
+          accountStatus: blockedStatus.accountStatus,
+          statusLabel: meta.label,
+          statusReason: blockedStatus.statusReason ?? null,
+        },
+        { status: 403 }
+      );
     }
 
     if (!userPayload) {
@@ -100,6 +138,8 @@ export async function POST(request: Request) {
     const sessionToken = await signSessionJwt(userPayload);
     const response = NextResponse.json({
       success: true,
+      accountStatus: "ACTIVE",
+      statusLabel: "Active",
       user: userPayload,
       redirectTo: "/dashboard",
     });
