@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { POSITIONS, PositionCode } from "@/lib/positions";
 import { signSessionJwt } from "@/lib/jwt";
+import { verifyPassword } from "@/lib/password";
 import {
   AccountStatus,
   getAccountStatusMeta,
@@ -29,11 +30,12 @@ export async function POST(request: Request) {
       );
     }
 
-    // 1. Check built-in demo accounts for each position (password: demo123)
+    // 1. Check built-in demo accounts for each position (password: demo123 or Password123!)
+    const isDemoPassword = password === "demo123" || password === "Password123!";
     const isDemoMatch =
       (identifier === posConfig.demoEmail.toLowerCase() ||
         identifier === posConfig.demoCode.toLowerCase()) &&
-      password === "demo123";
+      isDemoPassword;
 
     let userPayload: {
       id: string;
@@ -59,7 +61,7 @@ export async function POST(request: Request) {
     } else {
       // 2. Check in-memory registered users
       const regUser = registeredUsersStore.get(identifier);
-      if (regUser && regUser.position === posConfig.code && regUser.passwordHash === password) {
+      if (regUser && verifyPassword(password, regUser.passwordHash)) {
         if (regUser.accountStatus !== "ACTIVE" || !regUser.isActive) {
           blockedStatus = {
             accountStatus: regUser.accountStatus,
@@ -84,11 +86,10 @@ export async function POST(request: Request) {
                 { email: identifier },
                 { employeeCode: identifier.toUpperCase() },
               ],
-              position: posConfig.code,
             },
           });
 
-          if (employee && employee.passwordHash === password) {
+          if (employee && verifyPassword(password, employee.passwordHash)) {
             const status = (employee.accountStatus ||
               (employee.isActive ? "ACTIVE" : "DEACTIVATED")) as AccountStatus;
 

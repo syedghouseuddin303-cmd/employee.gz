@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { POSITIONS, PositionCode } from "@/lib/positions";
+import { hashPassword } from "@/lib/password";
 import {
   ACCOUNT_STATUSES,
   recordStatusHistory,
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
 
     const employeeCode = `${posConfig.code.slice(0, 3)}-${Math.floor(1000 + Math.random() * 9000)}`;
     const initialStatus = "PENDING_EMAIL_VERIFICATION" as const;
+    const passwordHash = hashPassword(password);
 
     let userPayload = {
       id: `usr-${Date.now()}`,
@@ -59,7 +61,7 @@ export async function POST(request: Request) {
           employeeCode,
           email,
           name,
-          passwordHash: password,
+          passwordHash,
           position: posConfig.code,
           department,
           isActive: false,
@@ -77,7 +79,7 @@ export async function POST(request: Request) {
       registeredUsersStore.set(email, {
         ...userPayload,
         department,
-        passwordHash: password,
+        passwordHash,
         isActive: false,
         accountStatus: initialStatus,
         createdAt: new Date().toISOString(),
