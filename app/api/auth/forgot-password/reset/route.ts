@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { verifyOtp } from "@/lib/otp";
+import { verifyOtpCode } from "@/lib/otp";
 import { hashPassword } from "@/lib/password";
 import { registeredUsersStore } from "@/lib/account-status";
 
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const isValidOtp = await verifyOtp(email, "PASSWORD_RESET", code);
+    const isValidOtp = await verifyOtpCode(email, "PASSWORD_RESET", code);
     if (!isValidOtp) {
       return NextResponse.json(
         { error: "Invalid or expired OTP. Please request a new one." },
