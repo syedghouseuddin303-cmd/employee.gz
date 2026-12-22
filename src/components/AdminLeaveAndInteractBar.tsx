@@ -50,7 +50,6 @@ export default function AdminLeaveAndInteractBar({
   // Monitor Attendance state
   const [showAttendance, setShowAttendance] = useState(false);
   const [attendanceLogs, setAttendanceLogs] = useState<AttendanceItem[]>([]);
-  const [showWhosOut, setShowWhosOut] = useState(false);
 
   useEffect(() => {
     const loadLeaves = () => {
@@ -247,18 +246,6 @@ export default function AdminLeaveAndInteractBar({
               >
                 {showAttendance ? "Hide Punch Logs" : "Monitor Punch In/Out"}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowWhosOut((v) => !v);
-                  setShowGrant(false);
-                  setShowInteract(false);
-                  setShowAttendance(false);
-                }}
-                className="px-3.5 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-colors cursor-pointer"
-              >
-                {showWhosOut ? "Hide Who's Out" : `Who's Out (${approvedLeaves.length})`}
-              </button>
             </div>
           </div>
 
@@ -387,45 +374,6 @@ export default function AdminLeaveAndInteractBar({
                           })}
                         </span>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          {showWhosOut && (
-            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-                Who&apos;s Out / On Leave / Working From Home
-              </h3>
-              {approvedLeaves.length === 0 ? (
-                <p className="text-xs text-slate-500">No employees currently on leave or WFH.</p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {approvedLeaves.slice(0, 9).map((item) => (
-                    <div
-                      key={item.id}
-                      className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 text-xs"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-900 dark:text-white truncate">
-                          {item.employeeName}
-                        </span>
-                        <span
-                          className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            item.leaveType === "WFH"
-                              ? "bg-indigo-100 text-indigo-800"
-                              : item.leaveType === "EARNED"
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-emerald-100 text-emerald-800"
-                          }`}
-                        >
-                          {item.leaveType === "WFH" ? "WFH" : `ON LEAVE (${item.leaveType})`}
-                        </span>
-                      </div>
-                      <p className="text-slate-500 dark:text-slate-400 mt-1 truncate">
-                        {item.startDate} → {item.endDate}
-                      </p>
                     </div>
                   ))}
                 </div>
