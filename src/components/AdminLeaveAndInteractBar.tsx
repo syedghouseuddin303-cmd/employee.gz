@@ -51,16 +51,21 @@ export default function AdminLeaveAndInteractBar({
   const [attendanceLogs, setAttendanceLogs] = useState<AttendanceItem[]>([]);
 
   useEffect(() => {
-    fetch("/api/portal/leave")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.items) {
-          setPendingLeaves(
-            data.items.filter((l: LeaveItem) => l.status === "PENDING")
-          );
-        }
-      })
-      .catch(() => {});
+    const loadLeaves = () => {
+      fetch("/api/portal/leave", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.items) {
+            setPendingLeaves(
+              data.items.filter((l: LeaveItem) => l.status === "PENDING")
+            );
+          }
+        })
+        .catch(() => {});
+    };
+    loadLeaves();
+    const timer = setInterval(loadLeaves, 10000);
+    return () => clearInterval(timer);
   }, []);
 
   const handleLeaveDecision = async (
