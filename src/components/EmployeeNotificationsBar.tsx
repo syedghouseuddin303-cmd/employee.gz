@@ -11,11 +11,16 @@ interface LeaveNotice {
   status: string;
 }
 
+const DISMISSED_KEY = "hrms_dismissed_leave_notices";
+
 export default function EmployeeNotificationsBar() {
   const [notices, setNotices] = useState<LeaveNotice[]>([]);
 
   useEffect(() => {
-    fetch("/api/portal/leave")
+    const dismissed: string[] = JSON.parse(
+      localStorage.getItem(DISMISSED_KEY) || "[]"
+    );
+    fetch("/api/portal/leave", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.items) {
@@ -23,7 +28,8 @@ export default function EmployeeNotificationsBar() {
             data.items
               .filter(
                 (l: LeaveNotice) =>
-                  l.status === "APPROVED" || l.status === "REJECTED"
+                  (l.status === "APPROVED" || l.status === "REJECTED") &&
+                  !dismissed.includes(l.id)
               )
               .slice(0, 3)
           );
@@ -31,6 +37,27 @@ export default function EmployeeNotificationsBar() {
       })
       .catch(() => {});
   }, []);
+
+  const dismissOne = (id: string) => {
+    const dismissed: string[] = JSON.parse(
+      localStorage.getItem(DISMISSED_KEY) || "[]"
+    );
+    if (!dismissed.includes(id)) {
+      localStorage.setItem(DISMISSED_KEY, JSON.stringify([...dismissed, id]));
+    }
+    setNotices((prev) => prev.filter((n) => n.id !== id));
+  };
+
+  const dismissAll = () => {
+    const dismissed: string[] = JSON.parse(
+      localStorage.getItem(DISMISSED_KEY) || "[]"
+    );
+    const next = Array.from(
+      new Set([...dismissed, ...notices.map((n) => n.id)])
+    );
+    localStorage.setItem(DISMISSED_KEY, JSON.stringify(next));
+    setNotices([]);
+  };
 
   if (notices.length === 0) return null;
 
@@ -40,6 +67,13 @@ export default function EmployeeNotificationsBar() {
         <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
           Your Leave &amp; Holiday Notifications
         </h2>
+        <button
+          type="button"
+          onClick={dismissAll}
+          className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer"
+        >
+          Clear All
+        </button>
       </div>
       <ul className="space-y-1.5 text-xs">
         {notices.map((n) => (
@@ -51,15 +85,25 @@ export default function EmployeeNotificationsBar() {
               <strong>{n.leaveType}</strong> ({n.startDate} to {n.endDate}) —{" "}
               {n.reason}
             </span>
-            <span
-              className={`px-2 py-0.5 rounded-full font-semibold ${
-                n.status === "APPROVED"
-                  ? "bg-emerald-200/70 text-emerald-900"
-                  : "bg-red-200/70 text-red-900"
-              }`}
-            >
-              {n.status}
-            </span>
+            <div className="flex items-center gap-2">
+              <span
+                className={`px-2 py-0.5 rounded-full font-semibold ${
+                  n.status === "APPROVED"
+                    ? "bg-emerald-200/70 text-emerald-900"
+                    : "bg-red-200/70 text-red-900"
+                }`}
+              >
+                {n.status}
+              </span>
+              <button
+                type="button"
+                onClick={() => dismissOne(n.id)}
+                title="Dismiss"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold px-1 cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
           </li>
         ))}
       </ul>
