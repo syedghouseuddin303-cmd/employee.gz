@@ -23,6 +23,17 @@ export default function ModuleWorkspace({ slug, userPosition, userEmail }: Props
   return <StaticModuleWorkspace slug={slug} />;
 }
 
+interface LeaveItem {
+  id: string;
+  employeeName: string;
+  employeeEmail: string;
+  leaveType: string;
+  startDate: string;
+  endDate: string;
+  reason: string;
+  status: string;
+}
+
 function WhosOutWorkspace() {
   const [items, setItems] = useState<LeaveItem[]>([]);
   const [loading, setLoading] = useState(true);
