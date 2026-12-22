@@ -51,6 +51,13 @@ export async function POST(request: Request) {
     );
   }
 
+  if (endDate < startDate) {
+    return NextResponse.json(
+      { error: "End date cannot be earlier than start date." },
+      { status: 400 }
+    );
+  }
+
   try {
     const { prisma } = await import("@/lib/prisma");
     const item = await prisma.leaveRequest.create({

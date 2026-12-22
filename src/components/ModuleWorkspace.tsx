@@ -149,7 +149,9 @@ function LeaveWorkspace({ userPosition }: { userPosition: string }) {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-sm text-slate-900">{item.leaveType}</span>
-                    <span className="text-xs text-slate-500">({item.startDate} → {item.endDate})</span>
+                    <span className="text-xs text-slate-500">
+                      ({new Date(`${item.startDate}T00:00:00`).toLocaleDateString("en-IN")} → {new Date(`${item.endDate}T00:00:00`).toLocaleDateString("en-IN")})
+                    </span>
                     <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
                       item.status === "APPROVED" ? "bg-emerald-100 text-emerald-800" :
                       item.status === "REJECTED" ? "bg-red-100 text-red-800" :
