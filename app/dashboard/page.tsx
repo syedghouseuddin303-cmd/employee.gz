@@ -6,6 +6,7 @@ import { getActiveSessionUser } from "@/lib/jwt";
 import LogoutButton from "@/components/LogoutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import PendingRegistrationsBanner from "@/components/PendingRegistrationsBanner";
+import AdminLeaveAndInteractBar from "@/components/AdminLeaveAndInteractBar";
 import AccountActivationManager from "@/components/AccountActivationManager";
 import { isAdminReviewer } from "@/lib/account-status";
 
@@ -49,6 +50,11 @@ export default async function DashboardPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {(user.position === "HR_ADMIN" || user.position === "SYS_ADMIN") && (
           <PendingRegistrationsBanner />
+        )}
+        {(user.position === "MANAGER" ||
+          user.position === "HR_ADMIN" ||
+          user.position === "SYS_ADMIN") && (
+          <AdminLeaveAndInteractBar userPosition={user.position} />
         )}
 
         {/* Welcome Banner */}

@@ -33,9 +33,20 @@ export async function POST(request: Request) {
   const endDate = String(body.endDate ?? "");
   const reason = String(body.reason ?? "").trim();
 
-  if (!startDate || !endDate || !reason) {
+  const isAdminGrant =
+    Boolean(body.grantByAdmin) &&
+    ["HR_ADMIN", "SYS_ADMIN"].includes(user.position);
+  const targetEmail = isAdminGrant
+    ? String(body.targetEmail ?? "").trim().toLowerCase()
+    : user.email;
+  const targetName = isAdminGrant
+    ? String(body.targetName ?? targetEmail).trim()
+    : user.name;
+  const initialStatus = isAdminGrant ? "APPROVED" : "PENDING";
+
+  if (!targetEmail || !startDate || !endDate || !reason) {
     return NextResponse.json(
-      { error: "Start date, end date, and reason are required." },
+      { error: "Employee email, start date, end date, and reason are required." },
       { status: 400 }
     );
   }
@@ -44,26 +55,26 @@ export async function POST(request: Request) {
     const { prisma } = await import("@/lib/prisma");
     const item = await prisma.leaveRequest.create({
       data: {
-        employeeEmail: user.email,
-        employeeName: user.name,
+        employeeEmail: targetEmail,
+        employeeName: targetName,
         leaveType,
         startDate,
         endDate,
         reason,
-        status: "PENDING",
+        status: initialStatus,
       },
     });
     return NextResponse.json({ item });
   } catch {
     const item = {
       id: `leave-${Date.now()}`,
-      employeeEmail: user.email,
-      employeeName: user.name,
+      employeeEmail: targetEmail,
+      employeeName: targetName,
       leaveType,
       startDate,
       endDate,
       reason,
-      status: "PENDING",
+      status: initialStatus,
       createdAt: new Date().toISOString(),
     };
     memoryStore.leaves.unshift(item);
