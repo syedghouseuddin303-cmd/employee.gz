@@ -3,6 +3,8 @@ import { Resend } from "resend";
 import { getSessionUser } from "@/lib/jwt";
 import { memoryStore } from "@/lib/portal-store";
 
+export const dynamic = "force-dynamic";
+
 async function sendLeaveEmail(
   to: string,
   subject: string,
