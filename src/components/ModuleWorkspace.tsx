@@ -9,7 +9,9 @@ interface Props {
 }
 
 export default function ModuleWorkspace({ slug, userPosition, userEmail }: Props) {
-  if (slug === "leave") return <LeaveWorkspace userPosition={userPosition} />;
+  if (slug === "leave" || slug === "whos-out") {
+    return <LeaveWorkspace userPosition={userPosition} />;
+  }
   if (slug === "attendance") return <AttendanceWorkspace />;
   if (slug === "profile") return <ProfileWorkspace userEmail={userEmail} userPosition={userPosition} />;
   if (slug === "expenses") return <ExpensesWorkspace />;
