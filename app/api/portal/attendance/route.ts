@@ -6,16 +6,20 @@ export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const canMonitorAll = ["MANAGER", "HR_ADMIN", "SYS_ADMIN"].includes(user.position);
+
   try {
     const { prisma } = await import("@/lib/prisma");
     const items = await prisma.attendanceLog.findMany({
-      where: { employeeEmail: user.email },
+      where: canMonitorAll ? {} : { employeeEmail: user.email },
       orderBy: { createdAt: "desc" },
-      take: 20,
+      take: 30,
     });
     return NextResponse.json({ items });
   } catch {
-    const items = memoryStore.attendance.filter((a) => a.employeeEmail === user.email);
+    const items = canMonitorAll
+      ? memoryStore.attendance
+      : memoryStore.attendance.filter((a) => a.employeeEmail === user.email);
     return NextResponse.json({ items });
   }
 }

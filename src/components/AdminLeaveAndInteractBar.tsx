@@ -13,6 +13,16 @@ interface LeaveItem {
   status: string;
 }
 
+interface AttendanceItem {
+  id: string;
+  employeeName: string;
+  employeeEmail: string;
+  action: string;
+  location: string;
+  note?: string | null;
+  createdAt: string;
+}
+
 export default function AdminLeaveAndInteractBar({
   userPosition,
 }: {
@@ -35,6 +45,10 @@ export default function AdminLeaveAndInteractBar({
   const [showInteract, setShowInteract] = useState(false);
   const [messageText, setMessageText] = useState("");
   const [interactMsg, setInteractMsg] = useState("");
+
+  // Monitor Attendance state
+  const [showAttendance, setShowAttendance] = useState(false);
+  const [attendanceLogs, setAttendanceLogs] = useState<AttendanceItem[]>([]);
 
   useEffect(() => {
     fetch("/api/portal/leave")
@@ -198,10 +212,30 @@ export default function AdminLeaveAndInteractBar({
                 onClick={() => {
                   setShowInteract((v) => !v);
                   setShowGrant(false);
+                  setShowAttendance(false);
                 }}
                 className="px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors cursor-pointer"
               >
                 {showInteract ? "Close Message Box" : "Message Employees"}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const next = !showAttendance;
+                  setShowAttendance(next);
+                  setShowGrant(false);
+                  setShowInteract(false);
+                  if (next) {
+                    const res = await fetch("/api/portal/attendance");
+                    if (res.ok) {
+                      const data = await res.json();
+                      setAttendanceLogs(data.items || []);
+                    }
+                  }
+                }}
+                className="px-3.5 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition-colors cursor-pointer"
+              >
+                {showAttendance ? "Hide Punch Logs" : "Monitor Punch In/Out"}
               </button>
             </div>
           </div>
@@ -289,6 +323,53 @@ export default function AdminLeaveAndInteractBar({
                 </button>
               </div>
             </form>
+          )}
+
+          {showAttendance && (
+            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                Employee Punch In / Punch Out Logs
+              </h3>
+              {attendanceLogs.length === 0 ? (
+                <p className="text-xs text-slate-500">No attendance logs recorded yet.</p>
+              ) : (
+                <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                  {attendanceLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs"
+                    >
+                      <div>
+                        <span className="font-semibold text-slate-900 dark:text-white">
+                          {log.employeeName}
+                        </span>{" "}
+                        <span className="text-slate-500">({log.employeeEmail})</span>
+                        <p className="text-slate-600 dark:text-slate-400">
+                          {log.location}
+                          {log.note ? ` — ${log.note}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`px-2 py-0.5 rounded-full font-semibold ${
+                            log.action === "IN"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          PUNCH {log.action}
+                        </span>
+                        <span className="text-slate-500">
+                          {new Date(log.createdAt).toLocaleString("en-IN", {
+                            timeZone: "Asia/Kolkata",
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}
