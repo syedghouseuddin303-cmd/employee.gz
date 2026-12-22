@@ -31,3 +31,21 @@ textarea {
 .dark textarea {
   color: #f8fafc;
 }
+
+button,
+a,
+input,
+select,
+textarea {
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  transform: scale(1.005);
+}
