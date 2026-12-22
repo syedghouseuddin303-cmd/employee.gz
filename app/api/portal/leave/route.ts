@@ -51,6 +51,16 @@ export async function POST(request: Request) {
     );
   }
 
+  const todayIst = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Kolkata",
+  });
+  if (startDate < todayIst) {
+    return NextResponse.json(
+      { error: "Start date cannot be in the past." },
+      { status: 400 }
+    );
+  }
+
   if (endDate < startDate) {
     return NextResponse.json(
       { error: "End date cannot be earlier than start date." },
