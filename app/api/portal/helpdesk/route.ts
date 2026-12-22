@@ -1,24 +1,9 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import { getSessionUser } from "@/lib/jwt";
 import { memoryStore } from "@/lib/portal-store";
 
-async function getSession() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("hrms_session")?.value;
-  if (!token) return null;
-  try {
-    return JSON.parse(Buffer.from(token, "base64url").toString("utf-8")) as {
-      name: string;
-      email: string;
-      position: string;
-    };
-  } catch {
-    return null;
-  }
-}
-
 export async function GET() {
-  const user = await getSession();
+  const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
@@ -35,7 +20,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const user = await getSession();
+  const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await request.json();
