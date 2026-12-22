@@ -62,6 +62,9 @@ function LeaveWorkspace({ userPosition }: { userPosition: string }) {
       setReason("");
       setMsg("Leave request submitted!");
       load();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setMsg(`ERROR:${data.error || "Invalid date selected. Please choose a valid date."}`);
     }
   }
 
@@ -126,7 +129,17 @@ function LeaveWorkspace({ userPosition }: { userPosition: string }) {
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
-          {msg && <p className="text-xs text-emerald-700 bg-emerald-50 p-2 rounded">{msg}</p>}
+          {msg && (
+            <p
+              className={`text-xs p-2 rounded ${
+                msg.startsWith("ERROR:")
+                  ? "text-red-700 bg-red-50 border border-red-200"
+                  : "text-emerald-700 bg-emerald-50"
+              }`}
+            >
+              {msg.replace(/^ERROR:/, "")}
+            </p>
+          )}
           <button
             type="submit"
             className="w-full rounded-lg bg-blue-600 py-2 text-sm font-semibold text-white hover:bg-blue-700"
