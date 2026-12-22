@@ -27,6 +27,7 @@ export default function LoginPage() {
   // Register state
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
+  const [regPosition, setRegPosition] = useState<PositionCode>("EMPLOYEE");
   const [regDepartment, setRegDepartment] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [showRegPassword, setShowRegPassword] = useState(false);
@@ -123,7 +124,7 @@ export default function LoginPage() {
           email: regEmail,
           department: regDepartment,
           password: regPassword,
-          position: "EMPLOYEE",
+          position: regPosition,
         }),
       });
 
@@ -137,7 +138,7 @@ export default function LoginPage() {
       await fetch("/api/auth/otp/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: regEmail, position: "EMPLOYEE" }),
+        body: JSON.stringify({ email: regEmail, position: regPosition }),
       });
 
       setRegOtpStep(true);
@@ -163,7 +164,7 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: regEmail,
-          position: "EMPLOYEE",
+          position: regPosition,
           code: regOtpCode,
         }),
       });
@@ -642,7 +643,7 @@ export default function LoginPage() {
                 await fetch("/api/auth/otp/send", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ email: regEmail, position: "EMPLOYEE" }),
+                  body: JSON.stringify({ email: regEmail, position: regPosition }),
                 });
                 setStatusMsg(`OTP resent to ${regEmail}.`);
               }}
@@ -687,6 +688,27 @@ export default function LoginPage() {
                 placeholder="name@company.com"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-600/20 transition-all"
               />
+            </div>
+
+            <div>
+              <label
+                htmlFor="reg-position"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                Position / Role
+              </label>
+              <select
+                id="reg-position"
+                value={regPosition}
+                onChange={(e) => setRegPosition(e.target.value as PositionCode)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-600/20 transition-all"
+              >
+                {POSITIONS.map((pos) => (
+                  <option key={pos.code} value={pos.code}>
+                    {pos.title}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
