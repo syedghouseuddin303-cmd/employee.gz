@@ -37,14 +37,18 @@ export default function PendingRegistrationsBanner() {
     loadPending();
   }, []);
 
-  const handleAction = async (id: string, newStatus: "ACTIVE" | "REJECTED") => {
+  const handleAction = async (
+    id: string,
+    email: string,
+    newStatus: "ACTIVE" | "REJECTED"
+  ) => {
     setBusyId(id);
     try {
       const res = await fetch("/api/admin/accounts", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          employeeId: id,
+          email,
           newStatus,
           reason:
             newStatus === "ACTIVE"
@@ -102,7 +106,7 @@ export default function PendingRegistrationsBanner() {
               <button
                 type="button"
                 disabled={busyId === acc.id}
-                onClick={() => handleAction(acc.id, "ACTIVE")}
+                onClick={() => handleAction(acc.id, acc.email, "ACTIVE")}
                 className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
               >
                 Approve
@@ -110,7 +114,7 @@ export default function PendingRegistrationsBanner() {
               <button
                 type="button"
                 disabled={busyId === acc.id}
-                onClick={() => handleAction(acc.id, "REJECTED")}
+                onClick={() => handleAction(acc.id, acc.email, "REJECTED")}
                 className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-50 transition-colors cursor-pointer"
               >
                 Reject
