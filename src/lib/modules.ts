@@ -35,6 +35,18 @@ export const HRMS_MODULES: HrmsModule[] = [
     ],
   },
   {
+    slug: "whos-out",
+    name: "Who's Out / On Leave / WFH",
+    category: "Time & Leave",
+    summary: "See employees currently on holiday, on approved leave, or working from home.",
+    ctaLabel: "View Who's Out",
+    features: [
+      "Employees on approved leave",
+      "Holiday & festival leave tracking",
+      "Work From Home (WFH) visibility",
+    ],
+  },
+  {
     slug: "attendance",
     name: "Attendance & Shifts",
     category: "Time & Leave",
