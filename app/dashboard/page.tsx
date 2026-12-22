@@ -5,6 +5,7 @@ import { HRMS_MODULES } from "@/lib/modules";
 import { getActiveSessionUser } from "@/lib/jwt";
 import LogoutButton from "@/components/LogoutButton";
 import ThemeToggle from "@/components/ThemeToggle";
+import PendingRegistrationsBanner from "@/components/PendingRegistrationsBanner";
 import AccountActivationManager from "@/components/AccountActivationManager";
 import { isAdminReviewer } from "@/lib/account-status";
 
@@ -46,6 +47,10 @@ export default async function DashboardPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        {(user.position === "HR_ADMIN" || user.position === "SYS_ADMIN") && (
+          <PendingRegistrationsBanner />
+        )}
+
         {/* Welcome Banner */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors duration-300">
           <div>
