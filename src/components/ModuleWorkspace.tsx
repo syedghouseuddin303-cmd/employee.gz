@@ -9,8 +9,11 @@ interface Props {
 }
 
 export default function ModuleWorkspace({ slug, userPosition, userEmail }: Props) {
-  if (slug === "leave" || slug === "whos-out") {
+  if (slug === "leave") {
     return <LeaveWorkspace userPosition={userPosition} />;
+  }
+  if (slug === "whos-out") {
+    return <WhosOutWorkspace />;
   }
   if (slug === "attendance") return <AttendanceWorkspace />;
   if (slug === "profile") return <ProfileWorkspace userEmail={userEmail} userPosition={userPosition} />;
@@ -18,6 +21,67 @@ export default function ModuleWorkspace({ slug, userPosition, userEmail }: Props
   if (slug === "helpdesk") return <HelpdeskWorkspace />;
   if (slug === "ai-assistant") return <AiAssistantWorkspace />;
   return <StaticModuleWorkspace slug={slug} />;
+}
+
+function WhosOutWorkspace() {
+  const [items, setItems] = useState<LeaveItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/portal/leave", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.items) {
+          setItems(data.items.filter((i: LeaveItem) => i.status === "APPROVED"));
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
+        Who&apos;s Out / On Leave / Working From Home
+      </h2>
+      {loading ? (
+        <p className="text-xs text-slate-500">Loading...</p>
+      ) : items.length === 0 ? (
+        <p className="text-xs text-slate-500">
+          No employees currently on holiday, approved leave, or WFH.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-slate-900 truncate">
+                  {item.employeeName}
+                </span>
+                <span
+                  className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    item.leaveType === "WFH"
+                      ? "bg-indigo-100 text-indigo-800"
+                      : item.leaveType === "EARNED"
+                        ? "bg-amber-100 text-amber-800"
+                        : "bg-emerald-100 text-emerald-800"
+                  }`}
+                >
+                  {item.leaveType === "WFH" ? "WFH" : `ON LEAVE (${item.leaveType})`}
+                </span>
+              </div>
+              <p className="text-slate-500 mt-1 truncate">
+                {new Date(`${item.startDate}T00:00:00`).toLocaleDateString("en-IN")} →{" "}
+                {new Date(`${item.endDate}T00:00:00`).toLocaleDateString("en-IN")}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function LeaveWorkspace({ userPosition }: { userPosition: string }) {
