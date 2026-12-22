@@ -21,15 +21,19 @@ export async function GET() {
   const user = await getSession();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const canViewAll = ["MANAGER", "FINANCE", "HR_ADMIN", "SYS_ADMIN"].includes(user.position);
+
   try {
     const { prisma } = await import("@/lib/prisma");
     const items = await prisma.expenseClaim.findMany({
-      where: { employeeEmail: user.email },
+      where: canViewAll ? {} : { employeeEmail: user.email },
       orderBy: { createdAt: "desc" },
     });
     return NextResponse.json({ items });
   } catch {
-    const items = memoryStore.expenses.filter((e) => e.employeeEmail === user.email);
+    const items = canViewAll
+      ? memoryStore.expenses
+      : memoryStore.expenses.filter((e) => e.employeeEmail === user.email);
     return NextResponse.json({ items });
   }
 }
@@ -76,5 +80,41 @@ export async function POST(request: Request) {
     };
     memoryStore.expenses.unshift(item);
     return NextResponse.json({ item });
+  }
+}
+
+export async function PATCH(request: Request) {
+  const user = await getSession();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  if (!["MANAGER", "FINANCE", "HR_ADMIN", "SYS_ADMIN"].includes(user.position)) {
+    return NextResponse.json(
+      { error: "Forbidden: Manager, Finance, or Admin authority required." },
+      { status: 403 }
+    );
+  }
+
+  const body = await request.json();
+  const id = String(body.id ?? "");
+  const status = String(body.status ?? "APPROVED");
+
+  if (!id || !["APPROVED", "SETTLED", "REJECTED"].includes(status)) {
+    return NextResponse.json({ error: "Invalid expense ID or status." }, { status: 400 });
+  }
+
+  try {
+    const { prisma } = await import("@/lib/prisma");
+    const item = await prisma.expenseClaim.update({
+      where: { id },
+      data: { status },
+    });
+    return NextResponse.json({ item });
+  } catch {
+    const idx = memoryStore.expenses.findIndex((e) => e.id === id);
+    if (idx >= 0) {
+      memoryStore.expenses[idx].status = status;
+      return NextResponse.json({ item: memoryStore.expenses[idx] });
+    }
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 }
