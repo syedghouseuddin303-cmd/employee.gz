@@ -30,6 +30,8 @@ export default function LoginPage() {
   const [regDepartment, setRegDepartment] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [showRegPassword, setShowRegPassword] = useState(false);
+  const [regOtpStep, setRegOtpStep] = useState(false);
+  const [regOtpCode, setRegOtpCode] = useState("");
 
   const [statusMsg, setStatusMsg] = useState("");
   const [error, setError] = useState("");
@@ -132,12 +134,57 @@ export default function LoginPage() {
         return;
       }
 
-      triggerToastAndRedirect(
-        "Account created successfully! Redirecting...",
-        data.redirectTo || "/dashboard"
+      await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: regEmail, position: "EMPLOYEE" }),
+      });
+
+      setRegOtpStep(true);
+      setStatusMsg(
+        `Registration submitted! We sent a 6-digit verification OTP to ${regEmail}.`
+      );
+      setLoading(false);
+    } catch {
+      setError("Network error. Please try again.");
+      setLoading(false);
+    }
+  }
+
+  async function handleVerifyRegOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setStatusMsg("");
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: regEmail,
+          position: "EMPLOYEE",
+          code: regOtpCode,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Invalid or expired OTP.");
+        setLoading(false);
+        return;
+      }
+
+      setRegOtpStep(false);
+      setRegOtpCode("");
+      setAuthMode("signin");
+      setEmail(regEmail);
+      setStatusMsg(
+        data.message ||
+          "Email verified! Your account is now Pending HR/Admin Approval."
       );
     } catch {
       setError("Network error. Please try again.");
+    } finally {
       setLoading(false);
     }
   }
@@ -561,6 +608,49 @@ export default function LoginPage() {
               </form>
             )}
           </div>
+        ) : regOtpStep ? (
+          <form onSubmit={handleVerifyRegOtp} className="mt-5 space-y-4">
+            <div>
+              <label
+                htmlFor="reg-otp"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                Enter 6-Digit Verification OTP
+              </label>
+              <input
+                id="reg-otp"
+                type="text"
+                required
+                maxLength={6}
+                value={regOtpCode}
+                onChange={(e) => setRegOtpCode(e.target.value)}
+                placeholder="6-digit OTP"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-600/20 transition-all"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-purple-500/25 hover:from-purple-700 hover:to-indigo-700 disabled:opacity-60 transition-all cursor-pointer"
+            >
+              {loading ? "Verifying..." : "Verify Email OTP"}
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                setError("");
+                await fetch("/api/auth/otp/send", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email: regEmail, position: "EMPLOYEE" }),
+                });
+                setStatusMsg(`OTP resent to ${regEmail}.`);
+              }}
+              className="w-full text-xs font-medium text-purple-600 hover:underline cursor-pointer"
+            >
+              Resend OTP
+            </button>
+          </form>
         ) : (
           <form onSubmit={handleRegisterSubmit} className="mt-5 space-y-4">
             <div>
