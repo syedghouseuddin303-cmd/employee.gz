@@ -142,6 +142,7 @@ export default function LoginPage() {
       });
 
       setRegOtpStep(true);
+      setResendCooldown(60);
       setStatusMsg(
         `Registration submitted! We sent a 6-digit verification OTP to ${regEmail}.`
       );
@@ -638,18 +639,27 @@ export default function LoginPage() {
             </button>
             <button
               type="button"
+              disabled={resendCooldown > 0 || loading}
               onClick={async () => {
                 setError("");
-                await fetch("/api/auth/otp/send", {
+                const res = await fetch("/api/auth/otp/send", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ email: regEmail, position: regPosition }),
                 });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                  setError(data.error || "Unable to resend OTP.");
+                  return;
+                }
+                setResendCooldown(60);
                 setStatusMsg(`OTP resent to ${regEmail}.`);
               }}
-              className="w-full text-xs font-medium text-purple-600 hover:underline cursor-pointer"
+              className="w-full text-xs font-medium text-purple-600 hover:underline disabled:text-slate-400 disabled:no-underline cursor-pointer"
             >
-              Resend OTP
+              {resendCooldown > 0
+                ? `Resend OTP (${resendCooldown}s)`
+                : "Resend OTP"}
             </button>
           </form>
         ) : (
