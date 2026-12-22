@@ -7,6 +7,7 @@ import LogoutButton from "@/components/LogoutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import PendingRegistrationsBanner from "@/components/PendingRegistrationsBanner";
 import AdminLeaveAndInteractBar from "@/components/AdminLeaveAndInteractBar";
+import EmployeeNotificationsBar from "@/components/EmployeeNotificationsBar";
 import AccountActivationManager from "@/components/AccountActivationManager";
 import { isAdminReviewer } from "@/lib/account-status";
 
@@ -56,6 +57,7 @@ export default async function DashboardPage() {
           user.position === "SYS_ADMIN") && (
           <AdminLeaveAndInteractBar userPosition={user.position} />
         )}
+        <EmployeeNotificationsBar />
 
         {/* Welcome Banner */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors duration-300">
