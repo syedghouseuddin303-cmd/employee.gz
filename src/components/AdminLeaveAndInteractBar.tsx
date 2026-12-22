@@ -30,6 +30,7 @@ export default function AdminLeaveAndInteractBar({
 }) {
   const isHrOrSys = userPosition === "HR_ADMIN" || userPosition === "SYS_ADMIN";
   const [pendingLeaves, setPendingLeaves] = useState<LeaveItem[]>([]);
+  const [approvedLeaves, setApprovedLeaves] = useState<LeaveItem[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   // Grant Leave / Holiday state
@@ -58,6 +59,9 @@ export default function AdminLeaveAndInteractBar({
           if (data?.items) {
             setPendingLeaves(
               data.items.filter((l: LeaveItem) => l.status === "PENDING")
+            );
+            setApprovedLeaves(
+              data.items.filter((l: LeaveItem) => l.status === "APPROVED")
             );
           }
         })
@@ -376,6 +380,42 @@ export default function AdminLeaveAndInteractBar({
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {approvedLeaves.length > 0 && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+            Who&apos;s Out / On Leave / Working From Home
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {approvedLeaves.slice(0, 9).map((item) => (
+              <div
+                key={item.id}
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-900 dark:text-white truncate">
+                    {item.employeeName}
+                  </span>
+                  <span
+                    className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      item.leaveType === "WFH"
+                        ? "bg-indigo-100 text-indigo-800"
+                        : item.leaveType === "EARNED"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-emerald-100 text-emerald-800"
+                    }`}
+                  >
+                    {item.leaveType === "WFH" ? "WFH" : `ON LEAVE (${item.leaveType})`}
+                  </span>
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 mt-1 truncate">
+                  {item.startDate} → {item.endDate}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
