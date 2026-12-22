@@ -136,22 +136,26 @@ export default function AdminLeaveAndInteractBar({
 
   return (
     <div className="space-y-4">
-      {pendingLeaves.length > 0 && (
-        <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl p-5 shadow-sm">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold">
-                {pendingLeaves.length}
-              </span>
-              <h2 className="text-sm font-bold text-blue-900 dark:text-blue-200">
-                Pending Leave Requests
-              </h2>
-            </div>
-            <span className="text-[11px] font-medium text-blue-700 dark:text-blue-300">
-              Manager / HR Notification
+      <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl p-5 shadow-sm">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold">
+              {pendingLeaves.length}
             </span>
+            <h2 className="text-sm font-bold text-blue-900 dark:text-blue-200">
+              Pending Leave Requests
+            </h2>
           </div>
+          <span className="text-[11px] font-medium text-blue-700 dark:text-blue-300">
+            Manager / HR Notification
+          </span>
+        </div>
 
+        {pendingLeaves.length === 0 ? (
+          <p className="mt-2 text-xs text-blue-800/80 dark:text-blue-300/80">
+            No pending leave, holiday, or WFH requests right now.
+          </p>
+        ) : (
           <ul className="mt-3 divide-y divide-blue-200/70 dark:divide-blue-800/60">
             {pendingLeaves.map((item) => (
               <li
@@ -191,8 +195,8 @@ export default function AdminLeaveAndInteractBar({
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        )}
+      </div>
 
       {isHrOrSys && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
